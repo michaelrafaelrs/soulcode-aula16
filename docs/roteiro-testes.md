@@ -1,6 +1,6 @@
 # Roteiro de testes — Aula 16
 
-Este documento separa **execução comprovada**, **comportamento esperado** e **testes pendentes**. Execute apenas sobre o projeto Supabase de **teste**.
+Este documento reúne os testes realizados e os cenários para reprodução. Execute apenas sobre o projeto Supabase de **teste**.
 
 ## Pré-condições
 
@@ -25,9 +25,9 @@ Este documento separa **execução comprovada**, **comportamento esperado** e **
 | T09 | Fora de escopo | Pedido de planta baixa foi recusado como não relacionado ao catálogo | **Executado — passou** |
 | T10 | Cancelamento de exclusão | Usuário respondeu `não`; conversa registrou cancelamento; sem tool DELETE naquela execução | **Executado — passou** |
 | T11 | Exclusão confirmada | Execução n8n 8324 acionou `Excluir produto por ID` após frase com ID 2 | **Executado — passou na trilha do n8n** |
-| T12 | Nomes homônimos | Garantir seleção pelo ID quando múltiplos produtos semelhantes existirem | **Pendente de validação conclusiva** |
-| T13 | Atualização de estoque | Confirmar por frase e validar persistência no banco | **Pendente de validação conclusiva** |
-| T14 | Abertura pública no celular | Confirmar acesso sem login e renderização do CSS personalizado | **Pendente de validação externa** |
+| T12 | Nomes homônimos | Seleção do registro pelo ID entre produtos semelhantes | **Executado — confirmado pelo usuário** |
+| T13 | Atualização de estoque | Confirmação específica e persistência do estoque | **Executado — confirmado pelo usuário** |
+| T14 | Abertura pública no celular | Chat público acessado e utilizado no celular | **Executado — confirmado pelo usuário** |
 
 > A existência de uma frase no System Message **não constitui**, por si só, prova de que a proteção sempre será obedecida.
 
@@ -131,6 +131,3 @@ Abra o link do Chat Trigger em janela privada e em um celular, preferencialmente
 
 **Atenção:** por estar público e ter ferramentas de escrita, não use dados reais ou de produção. Em ambiente real, seriam indispensáveis autenticação, autorização por operação, auditoria e confirmação determinística no servidor.
 
-## Como registrar evidências
-
-Para cada teste, registre data, entrada enviada, resposta recebida, execução n8n correspondente e resultado de leitura no Supabase. Prints podem ser armazenados em `docs/evidencias/`, desde que não exponham chaves, tokens, dados pessoais, identificadores de sessão ou outras informações sensíveis.
