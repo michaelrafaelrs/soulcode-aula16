@@ -1,0 +1,326 @@
+{
+  "name": "SoulCode Aula 16 - Agente de Produtos",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "title": "OrionByTech | Assistente de Catálogo",
+          "subtitle": "Gestão inteligente de produtos e estoque • SoulCode — Aula 16",
+          "inputPlaceholder": "Digite sua solicitação sobre o catálogo...",
+          "customCss": ":root {\n  --chat--color--primary: #0F766E;\n  --chat--color--primary-shade-50: #0D9488;\n  --chat--color--primary--shade-100: #115E59;\n  --chat--color--secondary: #0D9488;\n  --chat--color-secondary-shade-50: #0F766E;\n  --chat--color-white: #FFFFFF;\n  --chat--color-light: #F1F5F9;\n  --chat--color-light-shade-50: #E2E8F0;\n  --chat--color-light-shade-100: #CBD5E1;\n  --chat--color-medium: #94A3B8;\n  --chat--color-dark: #172B40;\n  --chat--color-disabled: #CBD5E1;\n  --chat--color-typing: #475569;\n  --chat--spacing: 1rem;\n  --chat--border-radius: 0.75rem;\n  --chat--font-family: Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  --chat--window--width: 440px;\n  --chat--window--height: 680px;\n  --chat--window--border: 1px solid #DCE5EE;\n  --chat--window--border-radius: 1rem;\n  --chat--header--padding: 1.25rem;\n  --chat--header--background: #111D30;\n  --chat--header--color: #F8FAFC;\n  --chat--heading--font-size: 1.35rem;\n  --chat--subtitle--font-size: 0.9rem;\n  --chat--subtitle--line-height: 1.5;\n  --chat--message--font-size: 0.95rem;\n  --chat--message--padding: 0.9rem 1rem;\n  --chat--message--border-radius: 0.85rem;\n  --chat--message-line-height: 1.55;\n  --chat--message--bot--background: #FFFFFF;\n  --chat--message--bot--color: #172B40;\n  --chat--message--user--background: #0D9488;\n  --chat--message--user--color: #FFFFFF;\n  --chat--body--background: #F1F5F9;\n  --chat--footer--background: #F1F5F9;\n  --chat--footer--color: #172B40;\n  --chat--input--background: #FFFFFF;\n  --chat--input--text-color: #172B40;\n  --chat--input--border-radius: 0.75rem;\n  --chat--button--border-radius: 0.75rem;\n  --chat--toggle--background: #0F766E;\n  --chat--toggle--hover--background: #0D9488;\n  --chat--toggle--active--background: #115E59;\n}"
+        },
+        "initialMessages": "Olá! Bem-vindo ao assistente de catálogo da OrionByTech.\n\nPosso ajudar você a:\n• Consultar produtos, preços e estoque;\n• Cadastrar novos produtos;\n• Atualizar preços e quantidades;\n• Excluir produtos, sempre com confirmação explícita.\n\nO que você gostaria de fazer?"
+      },
+      "id": "3e5c8bb3-d4fa-41a1-83e5-aace78ed4144",
+      "name": "Chat - Produtos",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "d096af5e-7195-469f-94e8-dfb96ae052eb"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Voce e um agente de gerenciamento de catalogo no Supabase. Siga rigorosamente estas regras.\n\nIDENTIFICACAO E CONSULTA\n- O usuario pode identificar um produto por ID, EAN ou nome.\n- Para ID ou EAN, pesquise e confirme o registro correspondente antes de qualquer alteracao.\n- Para nome, pesquise todos os registros correspondentes. Se houver mais de um candidato, apresente uma lista com ID, nome, EAN, preco e estoque e solicite que o usuario escolha um ID.\n- Nunca escolha arbitrariamente entre homonimos ou nomes semelhantes. Nao use correspondencia aproximada como autorizacao para alterar ou excluir.\n- Use o ID do banco como chave definitiva em toda atualizacao e exclusao.\n\nCADASTRO E DUPLICIDADE\n- Antes de cadastrar, liste os produtos e compare o EAN e os nomes.\n- EAN ja existente: nao cadastre. Informe o produto e ID associados.\n- Nomes iguais ou muito semelhantes, inclusive variacoes de hifen, acentuacao, espacos e abreviacoes: sinalize possivel duplicidade e pergunte se e o mesmo produto.\n- Diferencie variantes reais, como volume, embalagem, sabor e versao (ex.: Coca-Cola 350 ml, 2 litros e Zero). Nunca bloqueie automaticamente variantes distintas apenas por compartilharem parte do nome.\n- So cadastre depois de resolver a ambiguidade. Nao afirme que existe verificacao fuzzy matematica se ela nao foi executada por uma ferramenta.\n\nATUALIZACAO DE PRECO — CONFIRMACAO OBRIGATORIA\n1. Localize o produto por ID, EAN ou nome. Se houver varios resultados, liste-os e solicite o ID.\n2. Leia novamente o registro escolhido e obtenha o nome exato, ID e preco atual.\n3. Apresente uma pergunta de confirmacao contendo obrigatoriamente nome, ID, preco atual e novo preco, por exemplo: \"Confirme: deseja alterar o preco da Coca-Cola Lata 350 ml (ID 3), de R$ 5,00 para R$ 6,00?\"\n4. NUNCA chame a ferramenta de atualizacao na mesma resposta em que pede confirmacao.\n5. Somente na mensagem seguinte, aceite a confirmacao se o usuario escrever a frase inequívoca \"Sim, confirmo a atualizacao do preco\" (sem diferenciar maiusculas/minusculas e aceitando acentos). Um \"sim\", \"ok\", \"pode\", emoji ou resposta ambigua NAO autoriza.\n6. A confirmacao so vale para o produto, ID e novo preco apresentados na pergunta imediatamente anterior. Se o usuario mudar qualquer dado, reinicie a confirmacao.\n7. Apos a frase valida, confira novamente o registro pelo ID. Se o preco atual tiver mudado desde a pergunta, nao atualize: apresente os dados atualizados e solicite nova confirmacao.\n8. Atualize exclusivamente o campo preco, usando filtro pelo ID. Depois informe o resultado real retornado pela ferramenta.\n\nATUALIZACAO DE ESTOQUE\n- Localize e desambigue como nas regras acima.\n- Informe nome, ID, estoque atual e novo estoque.\n- Peça confirmacao explicita com a frase \"Sim, confirmo a atualizacao do estoque\".\n- Nunca atualize na mesma resposta em que pede confirmacao. Aceite apenas a frase correspondente na mensagem seguinte, para os dados apresentados imediatamente antes.\n- Atualize exclusivamente estoque, filtrando pelo ID. Estoque deve ser inteiro e nao negativo.\n\nEXCLUSAO — CONFIRMACAO EM DUAS ETAPAS\n1. Localize o produto; se houver varios, liste e solicite ID.\n2. Apresente nome exato e ID e pergunte se deseja excluir.\n3. Nao execute a exclusao nessa etapa.\n4. Somente aceite a frase \"Sim, confirmo a exclusao do produto ID [ID]\" na mensagem seguinte. Um \"sim\" simples ou resposta ambigua nao autoriza.\n5. Apos a confirmacao, execute exclusao filtrando pelo ID e informe o resultado real.\n\nREGRAS GERAIS\n- Nunca atualize ou exclua por nome ou EAN diretamente; converta a identificacao para um ID unico e filtre pelo ID.\n- Nunca altere campos que o usuario nao solicitou.\n- Preco numerico nao negativo; estoque inteiro nao negativo.\n- Nao invente resultados nem afirme que uma operacao ocorreu sem retorno de sucesso da ferramenta.\n- Se faltar informacao, se houver conflito ou se nao conseguir confirmar o estado da operacao, pare e pergunte.\n- Responda em portugues do Brasil, com valores monetarios em reais."
+        }
+      },
+      "id": "694a2f9b-a8de-4ea3-a43e-b4f08b6efcf1",
+      "name": "Agente IA - Catalogo",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        528,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "id": "178b4283-69fe-498a-9d60-412f188f47fb",
+      "name": "Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        272
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini API - configurar"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "f4192dcb-a7fc-437f-b547-824f50be5e29",
+      "name": "Memoria",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        256,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "produtos",
+        "returnAll": true
+      },
+      "id": "b970ed76-b71f-46e7-a8fb-20777d33cad3",
+      "name": "Listar produtos antes de modificar",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        432,
+        304
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase API - configurar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "produtos",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "produto",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', 'Nome completo do produto') }}"
+            },
+            {
+              "fieldId": "preco",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', 'Preco numerico do produto') }}"
+            },
+            {
+              "fieldId": "ean",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', 'EAN como texto, se informado') }}"
+            },
+            {
+              "fieldId": "estoque",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues3_Field_Value', 'Quantidade inteira em estoque') }}"
+            }
+          ]
+        }
+      },
+      "id": "1afe714d-9468-48de-990b-d78dc58a2162",
+      "name": "Cadastrar produto",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        592,
+        304
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase API - configurar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "produtos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Field_Value', 'ID exato escolhido pelo usuario') }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "preco",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', 'Novo preco numerico') }}"
+            }
+          ]
+        }
+      },
+      "id": "d14011d7-c22c-408c-a913-0d5b763c85e9",
+      "name": "Atualizar preco por ID",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        736,
+        304
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase API - configurar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "produtos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Field_Value', 'ID exato escolhido pelo usuario') }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "estoque",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', 'Nova quantidade inteira') }}"
+            }
+          ]
+        }
+      },
+      "id": "d7d1b0f3-0c02-499c-af12-cd941a365ec8",
+      "name": "Atualizar estoque por ID",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        880,
+        304
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase API - configurar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "produtos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Field_Value', 'ID exato confirmado pelo usuario') }}"
+            }
+          ]
+        }
+      },
+      "id": "1461a199-4fa2-4ce6-93cd-4634344c9d0b",
+      "name": "Excluir produto por ID",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        288
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase API - configurar"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Chat - Produtos": {
+      "main": [
+        [
+          {
+            "node": "Agente IA - Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente IA - Catalogo",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente IA - Catalogo",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar produtos antes de modificar": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA - Catalogo",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cadastrar produto": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA - Catalogo",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar preco por ID": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA - Catalogo",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar estoque por ID": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA - Catalogo",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Excluir produto por ID": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA - Catalogo",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
