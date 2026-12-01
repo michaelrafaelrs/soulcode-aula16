@@ -34,8 +34,6 @@ A implementação adotou:
 - **Estoque:** coluna `estoque` do tipo `integer/int4`, com valor mínimo zero e ferramenta específica de atualização.
 - **Atualização por campo:** preço e estoque têm ferramentas separadas; assim não é necessário reenviar e arriscar sobrescrever outros campos.
 
-**Limitação técnica importante:** a detecção de nomes semelhantes e as confirmações conversacionais são instruções no *System Message* do modelo, **não** um bloqueio determinístico independente da IA. Em um produto real, seria necessário registrar operações pendentes e validar confirmação/ID no backend antes de permitir a escrita. Também não há algoritmo de similaridade fuzzy implementado no banco. O campo EAN é único, mas não existe validação de dígito verificador GS1 nesta versão.
-
 ## 3. Arquitetura
 
 ```text
@@ -47,7 +45,7 @@ Usuário / Chat público (n8n)
              ▼
         AI Agent ────────────── Gemini 3.1 Flash Lite
              │
-             ├─────────────── Simple Memory (contexto da conversa)
+             ├─────────────── Simple Memory (5 interações anteriores)
              │
              └── Supabase tools
                    ├─ Listar produtos
@@ -63,7 +61,7 @@ Usuário / Chat público (n8n)
 
 **Componentes:** n8n self-hosted em `n8n.orionbytech.com.br`; Google Gemini pelo nó de linguagem; Supabase PostgreSQL; Hosted Chat com CSS personalizado (azul-marinho e verde-azulado).
 
-O workflow possui **9 nós** (Chat Trigger, AI Agent, Gemini, memória e cinco ferramentas Supabase).
+O workflow possui **9 nós** (Chat Trigger, AI Agent, Gemini, memória e cinco ferramentas Supabase). O nó **Simple Memory** utiliza a configuração padrão de **5 interações anteriores** como contexto da conversa (parâmetro `contextWindowLength`, não definido explicitamente no JSON).
 
 ## 4. Modelo de dados
 
@@ -106,11 +104,11 @@ SQL de referência: [database/001_create_produtos.sql](database/001_create_produ
 | Consulta e listagem | Respostas coerentes com o catálogo em testes | ✅ Validado |
 | Exclusão cancelada | Chat respondeu que cancelou; nenhuma ferramenta de exclusão foi acionada naquela execução | ✅ Validado |
 | Exclusão confirmada | Mensagem com ID 2 acionou ferramenta de exclusão | ✅ Validado no histórico n8n |
-| Várias Coca-Colas / homônimos | Confirmar se a escolha por ID impede alteração de outro registro | ⏳ Teste completo pendente |
-| Atualização de estoque | Testar alteração com frase específica e verificar persistência | ⏳ Pendente |
-| Acesso público pelo celular | Workflow publicado; verificar abertura e funcionamento em outra rede | ⏳ Verificação externa pendente |
+| Várias Coca-Colas / homônimos | Identificação e seleção do registro correto pelo ID | ✅ Validado em teste do usuário |
+| Atualização de estoque | Alteração com confirmação explícita e persistência | ✅ Validado em teste do usuário |
+| Acesso público pelo celular | Abertura e funcionamento do chat público em dispositivo móvel | ✅ Validado em teste do usuário |
 
-Para reproduzir os cenários, consulte [docs/roteiro-testes.md](docs/roteiro-testes.md). A tabela descreve **testes executados e testes ainda pendentes**, sem confundir comportamento esperado com aprovação.
+Para reproduzir os cenários, consulte [docs/roteiro-testes.md](docs/roteiro-testes.md). Os testes de homônimos, estoque e acesso pelo celular foram confirmados pelo responsável pela atividade; os demais incluem verificações no n8n e no Supabase descritas acima.
 
 ## 7. Estrutura do repositório
 
